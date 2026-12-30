@@ -1,0 +1,21 @@
+name: Request Copilot review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+    branches: [main, master, dev, stage, test, api, "RC-*"]
+
+permissions: {}
+
+concurrency:
+  group: request-copilot-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  request:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: refinerycalc/.github/.github/workflows/request-copilot-reviews.yml@main
+    with:
+      pull_request: ${{ github.event.pull_request.number }}
+    secrets:
+      token: ${{ secrets.STALE_PR_TOKEN }}
